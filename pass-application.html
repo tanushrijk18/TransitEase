@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apply for Transport Pass — TransitEase</title>
+  <script>
+    (() => {
+      try {
+        const raw = localStorage.getItem('te_current_user');
+        const user = raw ? JSON.parse(raw) : null;
+        if (user && user.role === 'Admin') {
+          sessionStorage.setItem('te_access_notice', 'Access denied: Admin accounts cannot access Student Portal pages.');
+          window.location.replace('admin-dashboard.html');
+        }
+      } catch {
+        // Ignore storage error
+      }
+    })();
+  </script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/responsive.css" rel="stylesheet">
+</head>
+<body>
+  <header class="topbar d-lg-none d-flex align-items-center justify-content-between">
+    <button class="btn btn-sm text-white border-0 p-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#teSidebar" aria-controls="teSidebar" aria-label="Toggle navigation">
+      <i class="bi bi-list fs-4"></i>
+    </button>
+    <a href="student-dashboard.html" class="brand d-inline-flex align-items-center gap-2">
+      <i class="bi bi-bus-front-fill"></i>
+      <span>TransitEase</span>
+    </a>
+    <a href="profile.html" class="text-white" aria-label="Profile"><i class="bi bi-person-circle fs-5"></i></a>
+  </header>
+
+  <div class="app-shell">
+    <aside class="offcanvas-lg offcanvas-start sidebar d-flex flex-column" tabindex="-1" id="teSidebar" aria-label="Sidebar Navigation">
+      <div class="offcanvas-header d-lg-none">
+        <a href="student-dashboard.html" class="brand"><i class="bi bi-bus-front-fill"></i><span>TransitEase</span></a>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#teSidebar" aria-label="Close"></button>
+      </div>
+      <div class="p-3 d-none d-lg-block border-bottom border-white border-opacity-10">
+        <a href="student-dashboard.html" class="brand"><i class="bi bi-bus-front-fill"></i><span>TransitEase</span></a>
+      </div>
+
+      <div class="p-3 flex-grow-1 overflow-y-auto">
+        <ul class="nav nav-pills flex-column gap-1 mb-3">
+          <li class="nav-item">
+            <a class="nav-link" href="student-dashboard.html"><i class="bi bi-speedometer2"></i> Student Dashboard</a>
+          </li>
+        </ul>
+
+        <button class="nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuRoutes" aria-expanded="true">
+          <span>Routes</span><i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse show submenu mb-2" id="menuRoutes">
+          <ul class="nav nav-pills flex-column gap-1 mt-1">
+            <li><a class="nav-link" href="routes.html"><i class="bi bi-map"></i> Routes &amp; Timings</a></li>
+            <li><a class="nav-link" href="billing.html"><i class="bi bi-receipt"></i> Book Transport / Billing</a></li>
+          </ul>
+        </div>
+
+        <button class="nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuPass" aria-expanded="true">
+          <span>Transport Pass</span><i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse show submenu mb-2" id="menuPass">
+          <ul class="nav nav-pills flex-column gap-1 mt-1">
+            <li><a class="nav-link active" href="pass-application.html"><i class="bi bi-file-earmark-plus"></i> Apply for Pass</a></li>
+            <li><a class="nav-link" href="application-status.html"><i class="bi bi-check2-circle"></i> Application Status</a></li>
+          </ul>
+        </div>
+
+        <button class="nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuFeedback" aria-expanded="true">
+          <span>Feedback</span><i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse show submenu mb-2" id="menuFeedback">
+          <ul class="nav nav-pills flex-column gap-1 mt-1">
+            <li><a class="nav-link" href="feedback.html"><i class="bi bi-chat-left-text"></i> Feedback &amp; Complaints</a></li>
+          </ul>
+        </div>
+
+        <button class="nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuAccount" aria-expanded="true">
+          <span>Account</span><i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse show submenu" id="menuAccount">
+          <ul class="nav nav-pills flex-column gap-1 mt-1">
+            <li><a class="nav-link" href="profile.html"><i class="bi bi-person-badge"></i> My Profile</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="user-chip d-flex align-items-center gap-2">
+        <div class="user-avatar" data-te-user-avatar>AR</div>
+        <div class="min-w-0 flex-grow-1">
+          <div class="fw-semibold text-white small text-truncate" data-te-user-name>Ananya Rao</div>
+          <div class="text-white-50 text-truncate" style="font-size: 0.74rem;" data-te-user-role>Student • 26CJ046</div>
+        </div>
+        <a href="signin.html" class="signout-link text-nowrap" data-te-signout><i class="bi bi-box-arrow-right"></i> Sign out</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="banner">
+        <h1 class="h2 mb-1">Transport Pass Application</h1>
+        <p class="small">Complete student and route details to request a Monthly, Semester, or Annual campus bus pass.</p>
+      </div>
+
+      <div id="passAppResult" class="alert alert-success d-none mb-4" role="alert"></div>
+
+      <form id="passApplicationForm" novalidate>
+        <div class="row g-4">
+          <!-- Column 1: Student Details -->
+          <div class="col-lg-6">
+            <fieldset class="card p-3 p-md-4 h-100">
+              <legend class="h5 border-bottom pb-2 mb-3 w-100">Student Details</legend>
+
+              <div class="mb-3">
+                <label for="appFullName" class="form-label small fw-semibold">Full Name</label>
+                <input type="text" class="form-control" id="appFullName" minlength="3" maxlength="40" pattern="[A-Za-z .]+" required>
+                <div class="invalid-feedback">Enter 3–40 letters, spaces, or periods.</div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                  <label for="appRegNo" class="form-label small fw-semibold">Register Number</label>
+                  <input type="text" class="form-control text-uppercase" id="appRegNo" pattern="[0-9]{2}[A-Za-z]{2}[0-9]{3}" placeholder="26CJ046" required>
+                  <div class="invalid-feedback">Format: 2 digits, 2 letters, 3 digits (e.g. 26CJ046).</div>
+                </div>
+                <div class="col-sm-6">
+                  <label for="appMobile" class="form-label small fw-semibold">Mobile Number</label>
+                  <input type="tel" class="form-control" id="appMobile" pattern="[6-9][0-9]{9}" placeholder="9876543210" required>
+                  <div class="invalid-feedback">Enter a valid 10-digit Indian mobile number starting with 6–9.</div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="appEmail" class="form-label small fw-semibold">Email</label>
+                <input type="email" class="form-control" id="appEmail" placeholder="name@college.edu" required>
+                <div class="invalid-feedback">Please enter a valid college email.</div>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <label for="appDob" class="form-label small fw-semibold">Date of Birth</label>
+                  <input type="date" class="form-control" id="appDob" min="1995-01-01" max="2010-12-31" required>
+                  <div class="invalid-feedback">Date of birth must be between 1995-01-01 and 2010-12-31.</div>
+                </div>
+                <div class="col-sm-6">
+                  <label for="appProfileUrl" class="form-label small fw-semibold">Profile URL <span class="text-muted fw-normal">(optional)</span></label>
+                  <input type="url" class="form-control" id="appProfileUrl" placeholder="https://college.edu/id/26CJ046">
+                  <div class="invalid-feedback">Enter a valid URL starting with http:// or https://.</div>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- Column 2: Pass Details -->
+          <div class="col-lg-6">
+            <fieldset class="card p-3 p-md-4 h-100">
+              <legend class="h5 border-bottom pb-2 mb-3 w-100">Pass Details</legend>
+
+              <div class="mb-3">
+                <label for="appRoute" class="form-label small fw-semibold">Bus Route</label>
+                <select class="form-select" id="appRoute" required>
+                  <option value="">Select a campus bus route...</option>
+                </select>
+                <div class="invalid-feedback">Please select a bus route.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="appStop" class="form-label small fw-semibold">Pickup Stop</label>
+                <input type="text" class="form-control" id="appStop" minlength="3" placeholder="e.g., Metro Hub" required>
+                <div class="invalid-feedback">Enter your preferred boarding stop.</div>
+              </div>
+
+              <div class="mb-3">
+                <span class="form-label small fw-semibold d-block">Pass Type</span>
+                <div class="d-flex flex-wrap gap-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="passType" id="typeMonthly" value="Monthly" checked>
+                    <label class="form-check-label small" for="typeMonthly">Monthly</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="passType" id="typeSemester" value="Semester">
+                    <label class="form-check-label small" for="typeSemester">Semester</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="passType" id="typeAnnual" value="Annual">
+                    <label class="form-check-label small" for="typeAnnual">Annual</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="appMonths" class="form-label small fw-semibold">Months (1–12)</label>
+                <input type="number" class="form-control" id="appMonths" min="1" max="12" value="1" required>
+                <div class="invalid-feedback">Enter between 1 and 12 months.</div>
+              </div>
+
+              <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" id="appConfirm" required>
+                <label class="form-check-label small" for="appConfirm">
+                  I confirm that the student and boarding stop details provided are accurate.
+                </label>
+                <div class="invalid-feedback">You must confirm before submitting.</div>
+              </div>
+
+              <div class="d-flex flex-wrap gap-2 mt-auto">
+                <button type="submit" class="btn btn-teal px-4">
+                  <i class="bi bi-send-check me-1"></i> Submit Application
+                </button>
+                <button type="reset" class="btn btn-outline-secondary px-4" id="resetPassFormBtn">
+                  Reset
+                </button>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (() => {
+      const te = window.TransitEase;
+      const user = te.getUser();
+      const routes = te.getRoutes();
+
+      const routeSelect = document.getElementById('appRoute');
+      routes.forEach((r) => {
+        const opt = document.createElement('option');
+        opt.value = `${r.id} — ${r.routeName}`;
+        opt.textContent = `${r.busNo} • ${r.routeName} (${r.pickupTime})`;
+        routeSelect.appendChild(opt);
+      });
+
+      function prefillUser() {
+        document.getElementById('appFullName').value = user.name || '';
+        document.getElementById('appRegNo').value = user.regNo || '';
+        document.getElementById('appEmail').value = user.email || '';
+        document.getElementById('appMobile').value = user.mobile || '';
+      }
+      prefillUser();
+
+      // Sync typical months when switching pass type radio
+      document.querySelectorAll('input[name="passType"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          const monthsEl = document.getElementById('appMonths');
+          if (radio.value === 'Monthly') monthsEl.value = 1;
+          if (radio.value === 'Semester') monthsEl.value = 6;
+          if (radio.value === 'Annual') monthsEl.value = 12;
+        });
+      });
+
+      const form = document.getElementById('passApplicationForm');
+      const resultBox = document.getElementById('passAppResult');
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        resultBox.classList.add('d-none');
+
+        if (!form.checkValidity()) {
+          form.classList.add('was-validated');
+          return;
+        }
+
+        const apps = te.getApplications();
+        const passType = document.querySelector('input[name="passType"]:checked').value;
+        const newApp = {
+          id: `APP-2026-${105 + apps.length}`,
+          name: document.getElementById('appFullName').value.trim(),
+          regNo: document.getElementById('appRegNo').value.trim().toUpperCase(),
+          email: document.getElementById('appEmail').value.trim(),
+          mobile: document.getElementById('appMobile').value.trim(),
+          dob: document.getElementById('appDob').value,
+          profileUrl: document.getElementById('appProfileUrl').value.trim(),
+          route: routeSelect.value,
+          stop: document.getElementById('appStop').value.trim(),
+          passType,
+          months: Number(document.getElementById('appMonths').value),
+          submittedOn: new Date().toISOString().slice(0, 10),
+          status: 'Pending',
+          step: 2
+        };
+
+        apps.unshift(newApp);
+        te.saveApplications(apps);
+
+        resultBox.innerHTML = `
+          <strong>Application ${te.escapeHtml(newApp.id)} submitted!</strong>
+          Status is currently <span class="badge badge-pending">Pending</span>.
+          <a href="application-status.html" class="alert-link ms-1">Track Application Status &rarr;</a>
+        `;
+        resultBox.classList.remove('d-none');
+
+        form.reset();
+        form.classList.remove('was-validated');
+        prefillUser();
+      });
+
+      document.getElementById('resetPassFormBtn').addEventListener('click', () => {
+        form.classList.remove('was-validated');
+        resultBox.classList.add('d-none');
+      });
+    })();
+  </script>
+</body>
+</html>

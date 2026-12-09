@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard — TransitEase</title>
+  <script>
+    (() => {
+      try {
+        const raw = localStorage.getItem('te_current_user');
+        const user = raw ? JSON.parse(raw) : null;
+        if (user && user.role === 'Admin') {
+          sessionStorage.setItem('te_access_notice', 'Access denied: Admin accounts cannot access Student Portal pages.');
+          window.location.replace('admin-dashboard.html');
+        }
+      } catch {
+        // Ignore storage error
+      }
+    })();
+  </script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/responsive.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Mobile Topbar -->
+  <header class="topbar d-lg-none d-flex align-items-center justify-content-between">
+    <button class="btn btn-sm text-white border-0 p-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#teSidebar" aria-controls="teSidebar" aria-label="Toggle navigation">
+      <i class="bi bi-list fs-4"></i>
+    </button>
+    <a href="student-dashboard.html" class="brand d-inline-flex align-items-center gap-2">
+      <i class="bi bi-bus-front-fill"></i>
+      <span>TransitEase</span>
+    </a>
+    <a href="profile.html" class="text-white" aria-label="Profile"><i class="bi bi-person-circle fs-5"></i></a>
+  </header>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="offcanvas-lg offcanvas-start sidebar d-flex flex-column" tabindex="-1" id="teSidebar" aria-label="Sidebar Navigation">
+      <div class="offcanvas-header d-lg-none">
+        <a href="student-dashboard.html" class="brand"><i class="bi bi-bus-front-fill"></i><span>TransitEase</span></a>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#teSidebar" aria-label="Close"></button>
+      </div>
+
+      <div class="p-3 d-none d-lg-block border-bottom border-white border-opacity-10">
+        <a href="student-dashboard.html" class="brand">
+          <i class="bi bi-bus-front-fill"></i>
+          <span>TransitEase</span>
+        </a>
+      </div>
+
+      <div class="p-3 flex-grow-1 overflow-y-auto">
+        <ul class="nav nav-pills flex-column gap-1 mb-3">
+          <li class="nav-item">
+            <a class="nav-link active" href="student-dashboard.html">
+              <i class="bi bi-speedometer2"></i> Student Dashboard
+            </a>
+          </li>
+        </ul>
+
+        <!-- Routes Submenu -->
+        <button class="nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuRoutes" aria-expanded="true">
+          <span>Routes</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse show submenu mb-2" id="menuRoutes">
+          <ul class="nav nav-pills flex-column gap-1 mt-1">
+            <li><a class="nav-link" href="routes.html"><i class="bi bi-map"></i> Routes &amp; Timings</a></li>
+            <li><a class="nav-link" href="billing.html"><i class="bi bi-receipt"></i> Book Transport / Billing</a></li>
+          </ul>
+        </div>
+
+        <!-- Transport Pass Submenu -->
+        <button class="nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuPass" aria-expanded="true">
+          <span>Transport Pass</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse show submenu mb-2" id="menuPass">
+          <ul class="nav nav-pills flex-column gap-1 mt-1">
+            <li><a class="nav-link" href="pass-application.html"><i class="bi bi-file-earmark-plus"></i> Apply for Pass</a></li>
+            <li><a class="nav-link" href="application-status.html"><i class="bi bi-check2-circle"></i> Application Status</a></li>
+          </ul>
+        </div>
+
+        <!-- Feedback Submenu -->
+        <button class="nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuFeedback" aria-expanded="true">
+          <span>Feedback</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse show submenu mb-2" id="menuFeedback">
+          <ul class="nav nav-pills flex-column gap-1 mt-1">
+            <li><a class="nav-link" href="feedback.html"><i class="bi bi-chat-left-text"></i> Feedback &amp; Complaints</a></li>
+          </ul>
+        </div>
+
+        <!-- Account Submenu -->
+        <button class="nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuAccount" aria-expanded="true">
+          <span>Account</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse show submenu" id="menuAccount">
+          <ul class="nav nav-pills flex-column gap-1 mt-1">
+            <li><a class="nav-link" href="profile.html"><i class="bi bi-person-badge"></i> My Profile</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="user-chip d-flex align-items-center gap-2">
+        <div class="user-avatar" data-te-user-avatar>AR</div>
+        <div class="min-w-0 flex-grow-1">
+          <div class="fw-semibold text-white small text-truncate" data-te-user-name>Ananya Rao</div>
+          <div class="text-white-50 text-truncate" style="font-size: 0.74rem;" data-te-user-role>Student • 26CJ046</div>
+        </div>
+        <a href="signin.html" class="signout-link text-nowrap" data-te-signout title="Sign out">
+          <i class="bi bi-box-arrow-right"></i> Sign out
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="banner">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
+          <div>
+            <span class="live-pill mb-2"><span class="live-pulse"></span> Smart Campus Transit</span>
+            <h1 class="h2 mb-1">Student Commuter Dashboard</h1>
+            <p class="small">Track live campus routes, manage your digital QR bus pass, and monitor feedback tickets.</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2 no-print">
+            <a href="routes.html" class="btn btn-sm btn-outline-light">
+              <i class="bi bi-broadcast me-1"></i> Live ETA Tracker
+            </a>
+            <a href="billing.html" class="btn btn-sm" style="background-color: var(--te-mint); color: var(--te-deep); font-weight: 600;">
+              <i class="bi bi-calculator me-1"></i> Fare &amp; Billing
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stat Strip -->
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+          <div class="stat-strip">
+            <div class="stat-icon"><i class="bi bi-signpost-split-fill"></i></div>
+            <div>
+              <div class="stat-label">Total Routes</div>
+              <div class="stat-value" id="statTotalRoutes">5</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="stat-strip">
+            <div class="stat-icon"><i class="bi bi-bus-front-fill"></i></div>
+            <div>
+              <div class="stat-label">Buses Running</div>
+              <div class="stat-value" id="statBusesRunning">4</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="stat-strip flex-column align-items-stretch justify-content-center gap-2">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <div class="stat-label">Pass Status</div>
+                <div class="fw-bold" style="font-family: Georgia, serif; font-size: 1.05rem;" id="statPassLabel">Approved</div>
+              </div>
+              <span class="badge badge-approved" id="statPassBadge">Active</span>
+            </div>
+            <div class="progress te-progress" role="progressbar" aria-label="Pass approval progress" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" id="statPassBar" style="width: 100%;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="stat-strip">
+            <div class="stat-icon"><i class="bi bi-chat-dots-fill"></i></div>
+            <div>
+              <div class="stat-label">Feedback Submitted</div>
+              <div class="stat-value" id="statFeedbackCount">2</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pass Progress Tracker + Featured Route -->
+      <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+          <div class="route-card h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="badge badge-bus">BUS-101</span>
+                  <span class="badge badge-approved">Active</span>
+                  <span class="badge badge-progress">12 Seats Left</span>
+                </div>
+                <span class="small text-muted fw-semibold">Route ID: TE-GP-01</span>
+              </div>
+              <h2 class="h4 mb-1">Featured Route: Green Park Express</h2>
+              <p class="small text-muted mb-3">
+                Stops: Green Park Gate &rarr; Metro Hub &rarr; Library Junction &rarr; Main Campus
+              </p>
+              <div class="row g-2 small mb-3">
+                <div class="col-sm-4">
+                  <div class="p-2 rounded border bg-light">
+                    <span class="text-muted d-block">Morning Pickup</span>
+                    <strong>07:25 AM</strong>
+                  </div>
+                </div>
+                <div class="col-sm-4">
+                  <div class="p-2 rounded border bg-light">
+                    <span class="text-muted d-block">Evening Departure</span>
+                    <strong>04:45 PM</strong>
+                  </div>
+                </div>
+                <div class="col-sm-4">
+                  <div class="p-2 rounded border bg-light">
+                    <span class="text-muted d-block">Monthly Fare</span>
+                    <strong>&#8377;1,200</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
+              <span class="small text-muted">Need a pass for this or another corridor?</span>
+              <button type="button" class="btn btn-teal no-print" data-bs-toggle="modal" data-bs-target="#quickPassModal">
+                <i class="bi bi-card-heading me-1"></i> Apply for Pass
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="card h-100 p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h2 class="h5 mb-0">Current Pass Progress</h2>
+              <a href="application-status.html" class="small text-decoration-none fw-semibold" style="color: var(--te-deep);">Full History</a>
+            </div>
+            <p class="small text-muted mb-3" id="latestPassSummary">Application APP-2026-101 • TE-GP-01 (Semester Pass)</p>
+            <div class="tracker" id="dashboardTracker">
+              <div class="tracker-step done">
+                <div class="tracker-dot"><i class="bi bi-check"></i></div>
+                <div>Submitted</div>
+              </div>
+              <div class="tracker-step done">
+                <div class="tracker-dot"><i class="bi bi-check"></i></div>
+                <div>Verified</div>
+              </div>
+              <div class="tracker-step done">
+                <div class="tracker-dot"><i class="bi bi-check"></i></div>
+                <div>Approved</div>
+              </div>
+              <div class="tracker-step done">
+                <div class="tracker-dot"><i class="bi bi-check"></i></div>
+                <div>Pass Issued</div>
+              </div>
+            </div>
+            <div id="quickPassToast" class="alert alert-success mt-3 mb-0 py-2 small d-none" role="alert"></div>
+            <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center no-print" id="studentQrActionRow">
+              <span class="small text-muted">Smart QR Pass available once approved</span>
+              <button type="button" class="btn btn-sm btn-teal d-none" id="openStudentQrBtn" data-bs-toggle="modal" data-bs-target="#studentQrModal">
+                <i class="bi bi-qr-code me-1"></i> Digital QR Pass
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Routes Table -->
+      <div class="card mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+          <h2 class="h5 mb-0">Recent Bus Routes</h2>
+          <a href="routes.html" class="btn btn-sm btn-blue no-print">View All Routes</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th>Bus No.</th>
+                <th>Route Name</th>
+                <th>Major Stops</th>
+                <th>Pickup Time</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentRoutesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Activity & Commuter Guidelines -->
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+              <h2 class="h5 mb-0">Recent Pass &amp; Feedback Activity</h2>
+              <a href="feedback.html" class="small text-decoration-none fw-semibold" style="color: var(--te-deep);">Submit Feedback</a>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th>Reference</th>
+                    <th>Type</th>
+                    <th>Details</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentActivityBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="card h-100 p-3 p-md-4">
+            <h2 class="h5 mb-3">Commuter Guidelines</h2>
+            <div class="accordion" id="commuterGuidelines">
+              <div class="accordion-item">
+                <h3 class="accordion-header">
+                  <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#guideOne" aria-expanded="true">
+                    Boarding &amp; Digital Pass Verification
+                  </button>
+                </h3>
+                <div id="guideOne" class="accordion-collapse collapse show" data-bs-parent="#commuterGuidelines">
+                  <div class="accordion-body small text-muted">
+                    Arrive at your designated pickup stop at least 5 minutes early and keep your student ID and approved TransitEase pass ready during boarding.
+                  </div>
+                </div>
+              </div>
+              <div class="accordion-item">
+                <h3 class="accordion-header">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#guideTwo" aria-expanded="false">
+                    Pass Renewal &amp; Billing Schedule
+                  </button>
+                </h3>
+                <div id="guideTwo" class="accordion-collapse collapse" data-bs-parent="#commuterGuidelines">
+                  <div class="accordion-body small text-muted">
+                    Monthly passes must be renewed by the 28th of the preceding month. Use the Billing Calculator for 5% GST invoice estimates.
+                  </div>
+                </div>
+              </div>
+              <div class="accordion-item">
+                <h3 class="accordion-header">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#guideThree" aria-expanded="false">
+                    Reporting Delays or Route Issues
+                  </button>
+                </h3>
+                <div id="guideThree" class="accordion-collapse collapse" data-bs-parent="#commuterGuidelines">
+                  <div class="accordion-body small text-muted">
+                    Log route delays or vehicle maintenance concerns via the Feedback portal for direct response from the Transport Coordinator.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Digital QR Pass Modal -->
+  <div class="modal fade" id="studentQrModal" tabindex="-1" aria-labelledby="studentQrModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 overflow-hidden">
+        <div class="digital-pass-card">
+          <div class="digital-pass-header d-flex justify-content-between align-items-center">
+            <div>
+              <div class="small text-uppercase opacity-75" style="letter-spacing: 0.08em;">TransitEase Smart Pass</div>
+              <h2 class="h5 text-white mb-0" id="studentQrModalLabel">Active Digital Boarding Pass</h2>
+            </div>
+            <button type="button" class="btn-close btn-close-white no-print" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="p-4">
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+              <div id="studentQrSvg"></div>
+              <div class="flex-grow-1 small">
+                <span class="badge badge-approved mb-2">Verified Active</span>
+                <div class="fw-bold fs-6" id="studentQrName">Ananya Rao</div>
+                <div class="text-muted mb-1">Reg No: <code id="studentQrReg">26CJ046</code></div>
+                <div class="text-muted">Pass ID: <strong id="studentQrId">APP-2026-101</strong></div>
+              </div>
+            </div>
+            <div class="p-3 rounded border bg-white small">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Corridor</span>
+                <strong id="studentQrRoute">TE-GP-01 — Green Park Express</strong>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span class="text-muted">Boarding Stop</span>
+                <strong id="studentQrStop">Metro Hub</strong>
+              </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-3 no-print">
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+              <button type="button" class="btn btn-sm btn-teal" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i> Print Pass
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Apply for Pass Modal -->
+  <div class="modal fade" id="quickPassModal" tabindex="-1" aria-labelledby="quickPassModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header" style="background-color: var(--te-deep); color: #ffffff;">
+          <h2 class="modal-title h5 text-white" id="quickPassModalLabel">Apply for Transport Pass</h2>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="quickPassForm" novalidate>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="modalName" class="form-label small fw-semibold">Student Name</label>
+              <input type="text" class="form-control" id="modalName" minlength="3" maxlength="40" pattern="[A-Za-z .]+" required>
+              <div class="invalid-feedback">Enter a valid full name (letters, spaces, and dots only).</div>
+            </div>
+            <div class="mb-3">
+              <label for="modalRegNo" class="form-label small fw-semibold">Register Number</label>
+              <input type="text" class="form-control text-uppercase" id="modalRegNo" pattern="[0-9]{2}[A-Za-z]{2}[0-9]{3}" placeholder="26CJ046" required>
+              <div class="invalid-feedback">Use format like 26CJ046 (2 digits, 2 letters, 3 digits).</div>
+            </div>
+            <div class="mb-3">
+              <label for="modalRoute" class="form-label small fw-semibold">Bus Route</label>
+              <select class="form-select" id="modalRoute" required>
+                <option value="">Choose a route...</option>
+              </select>
+              <div class="invalid-feedback">Please select a bus route.</div>
+            </div>
+            <div class="mb-2">
+              <label for="modalStop" class="form-label small fw-semibold">Pickup Stop</label>
+              <input type="text" class="form-control" id="modalStop" minlength="3" placeholder="e.g., Metro Hub" required>
+              <div class="invalid-feedback">Please enter your pickup stop (at least 3 characters).</div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-teal">Submit Application</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (() => {
+      const te = window.TransitEase;
+      const routes = te.getRoutes();
+      const user = te.getUser();
+
+      // Pre-fill modal fields with current user
+      document.getElementById('modalName').value = user.name || '';
+      document.getElementById('modalRegNo').value = user.regNo || '';
+
+      const modalRouteSelect = document.getElementById('modalRoute');
+      routes.forEach((route) => {
+        const option = document.createElement('option');
+        option.value = `${route.id} — ${route.routeName}`;
+        option.textContent = `${route.busNo} • ${route.routeName} (${route.pickupTime})`;
+        modalRouteSelect.appendChild(option);
+      });
+
+      function renderDashboard() {
+        const currentRoutes = te.getRoutes();
+        const apps = te.getApplications();
+        const feedbacks = te.getFeedback();
+
+        document.getElementById('statTotalRoutes').textContent = currentRoutes.length;
+        const runningCount = currentRoutes.filter((r) => r.status.toLowerCase() === 'running').length;
+        document.getElementById('statBusesRunning').textContent = runningCount;
+        document.getElementById('statFeedbackCount').textContent = feedbacks.length;
+
+        const latestApp = apps[0];
+        if (latestApp) {
+          const statusLabel = document.getElementById('statPassLabel');
+          const statusBadge = document.getElementById('statPassBadge');
+          const statusBar = document.getElementById('statPassBar');
+          const summary = document.getElementById('latestPassSummary');
+          const trackerEl = document.getElementById('dashboardTracker');
+
+          statusLabel.textContent = latestApp.status;
+          statusBadge.className = `badge ${te.getStatusBadgeClass(latestApp.status)}`;
+          statusBadge.textContent = latestApp.status;
+
+          const progressPct = latestApp.status === 'Approved' ? 100 : (latestApp.status === 'Pending' ? 50 : 25);
+          statusBar.style.width = `${progressPct}%`;
+          summary.textContent = `Application ${latestApp.id} • ${latestApp.route} (${latestApp.passType} Pass)`;
+
+          const steps = ['Submitted', 'Verified', 'Approved', 'Pass Issued'];
+          const activeStep = latestApp.status === 'Approved' ? 4 : (latestApp.status === 'Rejected' ? 3 : 2);
+          trackerEl.innerHTML = steps.map((label, idx) => {
+            const stepNum = idx + 1;
+            const isDone = latestApp.status === 'Approved' || stepNum < activeStep;
+            const isActive = latestApp.status !== 'Approved' && stepNum === activeStep;
+            const cls = isDone ? 'done' : (isActive ? 'active' : '');
+            const dot = isDone ? '<i class="bi bi-check"></i>' : stepNum;
+            const text = (stepNum === 3 && latestApp.status === 'Rejected') ? 'Rejected' : label;
+            return `<div class="tracker-step ${cls}"><div class="tracker-dot">${dot}</div><div>${te.escapeHtml(text)}</div></div>`;
+          }).join('');
+
+          const approvedApp = apps.find((a) => a.status === 'Approved');
+          const qrBtn = document.getElementById('openStudentQrBtn');
+          if (approvedApp && qrBtn) {
+            qrBtn.classList.remove('d-none');
+            document.getElementById('studentQrSvg').innerHTML = te.buildQrSvg(`${approvedApp.id}|${approvedApp.regNo}|${approvedApp.route}`);
+            document.getElementById('studentQrName').textContent = approvedApp.name;
+            document.getElementById('studentQrReg').textContent = approvedApp.regNo;
+            document.getElementById('studentQrId').textContent = approvedApp.id;
+            document.getElementById('studentQrRoute').textContent = approvedApp.route;
+            document.getElementById('studentQrStop').textContent = approvedApp.stop;
+          }
+        }
+
+        // Render Recent Routes table
+        const routesBody = document.getElementById('recentRoutesBody');
+        routesBody.innerHTML = currentRoutes.slice(0, 4).map((r) => `
+          <tr>
+            <td><span class="badge badge-bus">${te.escapeHtml(r.busNo)}</span></td>
+            <td class="fw-semibold">${te.escapeHtml(r.routeName)}</td>
+            <td class="small text-muted">${te.escapeHtml(r.stops)}</td>
+            <td>${te.escapeHtml(r.pickupTime)}</td>
+            <td><span class="badge ${te.getStatusBadgeClass(r.status)}">${te.escapeHtml(r.status)}</span></td>
+          </tr>
+        `).join('');
+
+        // Render Activity table (combined Pass + Feedback)
+        const activityRows = [];
+        apps.slice(0, 3).forEach((app) => {
+          activityRows.push({
+            ref: app.id,
+            type: 'Transport Pass',
+            details: `${app.route} (${app.stop})`,
+            date: app.submittedOn,
+            status: app.status
+          });
+        });
+        feedbacks.slice(0, 2).forEach((fb) => {
+          activityRows.push({
+            ref: fb.id,
+            type: 'Feedback',
+            details: `${fb.bus} — ${fb.rating}/5 ★`,
+            date: fb.date,
+            status: fb.status
+          });
+        });
+
+        document.getElementById('recentActivityBody').innerHTML = activityRows.map((item) => `
+          <tr>
+            <td class="fw-semibold small">${te.escapeHtml(item.ref)}</td>
+            <td class="small">${te.escapeHtml(item.type)}</td>
+            <td class="small text-muted">${te.escapeHtml(item.details)}</td>
+            <td class="small">${te.escapeHtml(item.date)}</td>
+            <td><span class="badge ${te.getStatusBadgeClass(item.status)}">${te.escapeHtml(item.status)}</span></td>
+          </tr>
+        `).join('');
+      }
+
+      const quickForm = document.getElementById('quickPassForm');
+      quickForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!quickForm.checkValidity()) {
+          quickForm.classList.add('was-validated');
+          return;
+        }
+
+        const apps = te.getApplications();
+        const newApp = {
+          id: `APP-2026-${105 + apps.length}`,
+          name: document.getElementById('modalName').value.trim(),
+          regNo: document.getElementById('modalRegNo').value.trim().toUpperCase(),
+          email: user.email,
+          route: document.getElementById('modalRoute').value,
+          stop: document.getElementById('modalStop').value.trim(),
+          passType: 'Monthly',
+          months: 1,
+          submittedOn: new Date().toISOString().slice(0, 10),
+          status: 'Pending',
+          step: 2
+        };
+
+        apps.unshift(newApp);
+        te.saveApplications(apps);
+        renderDashboard();
+
+        const modalEl = document.getElementById('quickPassModal');
+        const modalInstance = bootstrap.Modal.getInstance(modalEl);
+        if (modalInstance) {
+          modalInstance.hide();
+        }
+        quickForm.classList.remove('was-validated');
+        document.getElementById('modalRoute').value = '';
+        document.getElementById('modalStop').value = '';
+
+        const toast = document.getElementById('quickPassToast');
+        toast.textContent = `Pass application ${newApp.id} submitted with status Pending.`;
+        toast.classList.remove('d-none');
+      });
+
+      renderDashboard();
+    })();
+  </script>
+</body>
+</html>

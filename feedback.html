@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback &amp; Complaints — TransitEase</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/responsive.css" rel="stylesheet">
+</head>
+<body>
+  <header class="topbar d-lg-none d-flex align-items-center justify-content-between">
+    <button class="btn btn-sm text-white border-0 p-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#teSidebar" aria-controls="teSidebar" aria-label="Toggle navigation">
+      <i class="bi bi-list fs-4"></i>
+    </button>
+    <a href="student-dashboard.html" class="brand d-inline-flex align-items-center gap-2">
+      <i class="bi bi-bus-front-fill"></i>
+      <span>TransitEase</span>
+    </a>
+    <a href="profile.html" class="text-white" aria-label="Profile"><i class="bi bi-person-circle fs-5"></i></a>
+  </header>
+
+  <div class="app-shell">
+    <aside class="offcanvas-lg offcanvas-start sidebar d-flex flex-column" tabindex="-1" id="teSidebar" aria-label="Sidebar Navigation">
+      <div class="offcanvas-header d-lg-none">
+        <a href="student-dashboard.html" class="brand"><i class="bi bi-bus-front-fill"></i><span>TransitEase</span></a>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#teSidebar" aria-label="Close"></button>
+      </div>
+      <div class="p-3 d-none d-lg-block border-bottom border-white border-opacity-10">
+        <a href="student-dashboard.html" class="brand"><i class="bi bi-bus-front-fill"></i><span>TransitEase</span></a>
+      </div>
+
+      <div class="p-3 flex-grow-1 overflow-y-auto">
+        <ul class="nav nav-pills flex-column gap-1 mb-3">
+          <li class="nav-item">
+            <a class="nav-link" href="student-dashboard.html"><i class="bi bi-speedometer2"></i> Student Dashboard</a>
+          </li>
+        </ul>
+
+        <button class="nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuRoutes" aria-expanded="true">
+          <span>Routes</span><i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse show submenu mb-2" id="menuRoutes">
+          <ul class="nav nav-pills flex-column gap-1 mt-1">
+            <li><a class="nav-link" href="routes.html"><i class="bi bi-map"></i> Routes &amp; Timings</a></li>
+            <li><a class="nav-link" href="billing.html"><i class="bi bi-receipt"></i> Book Transport / Billing</a></li>
+          </ul>
+        </div>
+
+        <button class="nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuPass" aria-expanded="true">
+          <span>Transport Pass</span><i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse show submenu mb-2" id="menuPass">
+          <ul class="nav nav-pills flex-column gap-1 mt-1">
+            <li><a class="nav-link" href="pass-application.html"><i class="bi bi-file-earmark-plus"></i> Apply for Pass</a></li>
+            <li><a class="nav-link" href="application-status.html"><i class="bi bi-check2-circle"></i> Application Status</a></li>
+          </ul>
+        </div>
+
+        <button class="nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuFeedback" aria-expanded="true">
+          <span>Feedback</span><i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse show submenu mb-2" id="menuFeedback">
+          <ul class="nav nav-pills flex-column gap-1 mt-1">
+            <li><a class="nav-link active" href="feedback.html"><i class="bi bi-chat-left-text"></i> Feedback &amp; Complaints</a></li>
+          </ul>
+        </div>
+
+        <button class="nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuAccount" aria-expanded="true">
+          <span>Account</span><i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse show submenu" id="menuAccount">
+          <ul class="nav nav-pills flex-column gap-1 mt-1">
+            <li><a class="nav-link" href="profile.html"><i class="bi bi-person-badge"></i> My Profile</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="user-chip d-flex align-items-center gap-2">
+        <div class="user-avatar" data-te-user-avatar>AR</div>
+        <div class="min-w-0 flex-grow-1">
+          <div class="fw-semibold text-white small text-truncate" data-te-user-name>Ananya Rao</div>
+          <div class="text-white-50 text-truncate" style="font-size: 0.74rem;" data-te-user-role>Student • 26CJ046</div>
+        </div>
+        <a href="signin.html" class="signout-link text-nowrap" data-te-signout><i class="bi bi-box-arrow-right"></i> Sign out</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="banner">
+        <h1 class="h2 mb-1">Feedback &amp; Complaints</h1>
+        <p class="small">Share service ratings, report route delays, and review coordinator responses on your tickets.</p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Submit Feedback Form -->
+        <div class="col-lg-5">
+          <div class="card p-3 p-md-4">
+            <h2 class="h5 mb-3">Submit New Feedback</h2>
+            <div id="feedbackAlert" class="alert alert-success py-2 small d-none" role="alert"></div>
+
+            <form id="feedbackForm" novalidate>
+              <div class="mb-3">
+                <label for="fbBus" class="form-label small fw-semibold">Bus / Service</label>
+                <select class="form-select" id="fbBus" required>
+                  <option value="">Choose bus or service...</option>
+                </select>
+                <div class="invalid-feedback">Please choose a bus or transport service.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="fbRating" class="form-label small fw-semibold">Rating (1–5)</label>
+                <select class="form-select" id="fbRating" required>
+                  <option value="5">5 — Excellent</option>
+                  <option value="4">4 — Good</option>
+                  <option value="3">3 — Average</option>
+                  <option value="2">2 — Needs Improvement</option>
+                  <option value="1">1 — Poor</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label for="fbComment" class="form-label small fw-semibold">Comment <span class="text-muted fw-normal">(10–300 chars)</span></label>
+                <textarea class="form-control" id="fbComment" rows="4" minlength="10" maxlength="300" placeholder="Describe punctuality, bus condition, or route suggestion..." required></textarea>
+                <div class="d-flex justify-content-between small text-muted mt-1">
+                  <span>Minimum 10 characters</span>
+                  <span id="fbCharCount">0 / 300</span>
+                </div>
+                <div class="invalid-feedback">Please write between 10 and 300 characters.</div>
+              </div>
+
+              <button type="submit" class="btn btn-teal w-100">
+                <i class="bi bi-send me-1"></i> Submit Feedback
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- My Complaints Card List -->
+        <div class="col-lg-7">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">My Complaints</h2>
+            <span class="small text-muted" id="complaintsCount">0 entries</span>
+          </div>
+          <div class="d-flex flex-column gap-3" id="myComplaintsList"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (() => {
+      const te = window.TransitEase;
+      const user = te.getUser();
+      const routes = te.getRoutes();
+      const busSelect = document.getElementById('fbBus');
+
+      routes.forEach((r) => {
+        const opt = document.createElement('option');
+        opt.value = `${r.busNo} — ${r.routeName}`;
+        opt.textContent = `${r.busNo} — ${r.routeName}`;
+        busSelect.appendChild(opt);
+      });
+      const generalOpt = document.createElement('option');
+      generalOpt.value = 'General Pass & Billing Desk';
+      generalOpt.textContent = 'General Pass & Billing Desk';
+      busSelect.appendChild(generalOpt);
+
+      const commentInput = document.getElementById('fbComment');
+      const charCount = document.getElementById('fbCharCount');
+      commentInput.addEventListener('input', () => {
+        charCount.textContent = `${commentInput.value.length} / 300`;
+      });
+
+      function renderComplaints() {
+        const items = te.getFeedback();
+        document.getElementById('complaintsCount').textContent = `${items.length} entr${items.length === 1 ? 'y' : 'ies'}`;
+        document.getElementById('myComplaintsList').innerHTML = items.map((item) => `
+          <div class="card p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <div>
+                <span class="badge badge-bus me-1">${te.escapeHtml(item.id)}</span>
+                <span class="fw-semibold small">${te.escapeHtml(item.bus)}</span>
+              </div>
+              <span class="badge ${te.getStatusBadgeClass(item.status)}">${te.escapeHtml(item.status)}</span>
+            </div>
+            <p class="small mb-2">${te.escapeHtml(item.comment)}</p>
+            <div class="small text-muted mb-2">
+              Rating: <strong>${te.escapeHtml(item.rating)}/5</strong> &bull;
+              Submitted on ${te.escapeHtml(item.date)} &bull;
+              By ${te.escapeHtml(item.author)}
+            </div>
+            ${item.reply ? `
+              <div class="p-2 rounded small" style="background-color: var(--te-mint); color: var(--te-deep); border: 1px solid #b6e3cc;">
+                <strong>Admin Reply:</strong> ${te.escapeHtml(item.reply)}
+              </div>
+            ` : `
+              <div class="small text-muted fst-italic">Awaiting transport coordinator response.</div>
+            `}
+          </div>
+        `).join('');
+      }
+
+      const form = document.getElementById('feedbackForm');
+      const alertBox = document.getElementById('feedbackAlert');
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        alertBox.classList.add('d-none');
+
+        if (!form.checkValidity()) {
+          form.classList.add('was-validated');
+          return;
+        }
+
+        const items = te.getFeedback();
+        const newEntry = {
+          id: `FB-${301 + items.length}`,
+          bus: busSelect.value,
+          rating: Number(document.getElementById('fbRating').value),
+          comment: commentInput.value.trim(),
+          author: `${user.name} (${user.regNo})`,
+          date: new Date().toISOString().slice(0, 10),
+          status: 'Open',
+          reply: ''
+        };
+
+        items.unshift(newEntry);
+        te.saveFeedback(items);
+        renderComplaints();
+
+        alertBox.textContent = `Feedback ${newEntry.id} added to your complaints list.`;
+        alertBox.classList.remove('d-none');
+
+        form.reset();
+        charCount.textContent = '0 / 300';
+        form.classList.remove('was-validated');
+      });
+
+      renderComplaints();
+    })();
+  </script>
+</body>
+</html>

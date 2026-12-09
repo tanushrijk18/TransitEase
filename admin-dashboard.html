@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — TransitEase</title>
+  <script>
+    (() => {
+      try {
+        const raw = localStorage.getItem('te_current_user');
+        const user = raw ? JSON.parse(raw) : null;
+        if (!user) {
+          sessionStorage.setItem('te_access_notice', 'Please sign in with an Admin account to access the Admin Portal.');
+          window.location.replace('signin.html');
+        } else if (user.role !== 'Admin') {
+          sessionStorage.setItem('te_access_notice', 'Access denied: Student accounts cannot access the Admin Portal.');
+          window.location.replace('student-dashboard.html');
+        }
+      } catch {
+        window.location.replace('signin.html');
+      }
+    })();
+  </script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/responsive.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Mobile Topbar -->
+  <header class="topbar d-lg-none d-flex align-items-center justify-content-between">
+    <button class="btn btn-sm text-white border-0 p-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#teSidebar" aria-controls="teSidebar" aria-label="Toggle navigation">
+      <i class="bi bi-list fs-4"></i>
+    </button>
+    <a href="admin-dashboard.html" class="brand d-inline-flex align-items-center gap-2">
+      <i class="bi bi-bus-front-fill"></i>
+      <span>TransitEase</span>
+    </a>
+    <a href="profile.html" class="text-white" aria-label="Profile"><i class="bi bi-person-circle fs-5"></i></a>
+  </header>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="offcanvas-lg offcanvas-start sidebar d-flex flex-column" tabindex="-1" id="teSidebar" aria-label="Sidebar Navigation">
+      <div class="offcanvas-header d-lg-none">
+        <a href="admin-dashboard.html" class="brand"><i class="bi bi-bus-front-fill"></i><span>TransitEase</span></a>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#teSidebar" aria-label="Close"></button>
+      </div>
+
+      <div class="p-3 d-none d-lg-block border-bottom border-white border-opacity-10">
+        <a href="admin-dashboard.html" class="brand">
+          <i class="bi bi-bus-front-fill"></i>
+          <span>TransitEase</span>
+        </a>
+      </div>
+
+      <div class="p-3 flex-grow-1 overflow-y-auto">
+        <ul class="nav nav-pills flex-column gap-1 mb-3">
+          <li class="nav-item">
+            <a class="nav-link active" href="admin-dashboard.html">
+              <i class="bi bi-shield-check"></i> Admin Dashboard
+            </a>
+          </li>
+        </ul>
+
+        <!-- Routes Submenu -->
+        <button class="nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuRoutes" aria-expanded="true">
+          <span>Routes</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse show submenu mb-2" id="menuRoutes">
+          <ul class="nav nav-pills flex-column gap-1 mt-1">
+            <li><a class="nav-link" href="routes.html"><i class="bi bi-map"></i> Routes &amp; Timings</a></li>
+          </ul>
+        </div>
+
+        <!-- Transport Pass Submenu -->
+        <button class="nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuPass" aria-expanded="true">
+          <span>Transport Pass</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse show submenu mb-2" id="menuPass">
+          <ul class="nav nav-pills flex-column gap-1 mt-1">
+            <li><a class="nav-link" href="application-status.html"><i class="bi bi-check2-circle"></i> Pass Applications</a></li>
+          </ul>
+        </div>
+
+        <!-- Feedback Submenu -->
+        <button class="nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuFeedback" aria-expanded="true">
+          <span>Feedback</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse show submenu mb-2" id="menuFeedback">
+          <ul class="nav nav-pills flex-column gap-1 mt-1">
+            <li><a class="nav-link" href="feedback.html"><i class="bi bi-chat-left-text"></i> Feedback &amp; Complaints</a></li>
+          </ul>
+        </div>
+
+        <!-- Account Submenu -->
+        <button class="nav-section-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuAccount" aria-expanded="true">
+          <span>Account</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="collapse show submenu" id="menuAccount">
+          <ul class="nav nav-pills flex-column gap-1 mt-1">
+            <li><a class="nav-link" href="profile.html"><i class="bi bi-person-badge"></i> My Profile</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="user-chip d-flex align-items-center gap-2">
+        <div class="user-avatar" data-te-user-avatar>AD</div>
+        <div class="min-w-0 flex-grow-1">
+          <div class="fw-semibold text-white small text-truncate" data-te-user-name>Transport Admin</div>
+          <div class="text-white-50 text-truncate" style="font-size: 0.74rem;" data-te-user-role>Admin • ADM001</div>
+        </div>
+        <a href="signin.html" class="signout-link text-nowrap" data-te-signout title="Sign out">
+          <i class="bi bi-box-arrow-right"></i> Sign out
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="banner">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
+          <div>
+            <span class="live-pill mb-2"><span class="live-pulse"></span> Command Telemetry Active</span>
+            <h1 class="h2 mb-1">Admin Operations Dashboard</h1>
+            <p class="small">Edit campus bus corridors, approve student pass requests, and resolve commuter complaints in real time.</p>
+          </div>
+          <a href="routes.html" class="btn btn-sm no-print" style="background-color: var(--te-mint); color: var(--te-deep); font-weight: 600;">
+            <i class="bi bi-broadcast me-1"></i> Live Fleet View
+          </a>
+        </div>
+      </div>
+
+      <!-- Stat Strip (4-card layout matching Student Dashboard) -->
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+          <div class="stat-strip">
+            <div class="stat-icon"><i class="bi bi-signpost-split-fill"></i></div>
+            <div>
+              <div class="stat-label">Total Routes / Buses</div>
+              <div class="stat-value"><span id="adminStatRoutes">5</span> <span class="fs-6 fw-normal text-muted">/ <span id="adminStatBuses">5</span></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="stat-strip">
+            <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+            <div>
+              <div class="stat-label">Pending Applications</div>
+              <div class="stat-value" id="adminStatPending">2</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="stat-strip flex-column align-items-stretch justify-content-center gap-2">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <div class="stat-label">Approved Passes</div>
+                <div class="fw-bold" style="font-family: Georgia, serif; font-size: 1.2rem;" id="adminStatApproved">1</div>
+              </div>
+              <span class="badge badge-approved" id="adminStatApprovalRate">25%</span>
+            </div>
+            <div class="progress te-progress" role="progressbar" aria-label="Pass approval ratio" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" id="adminStatApprovalBar" style="width: 25%;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="stat-strip">
+            <div class="stat-icon"><i class="bi bi-chat-dots-fill"></i></div>
+            <div>
+              <div class="stat-label">Open Complaints</div>
+              <div class="stat-value" id="adminStatComplaints">2</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add / Edit Route + Admin Profile (2-column row matching Student Dashboard) -->
+      <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+          <div class="route-card h-100" id="routeManagerCard">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <span class="badge badge-bus me-1">Fleet Manager</span>
+                <h2 class="h5 d-inline-block mb-0 align-middle" id="routeFormTitle">Add / Edit Route</h2>
+              </div>
+              <span class="badge badge-progress d-none" id="editingModeBadge">Editing Route</span>
+            </div>
+            <form id="routeForm" class="row g-3" novalidate>
+              <input type="hidden" id="editingRouteIndex" value="-1">
+              <div class="col-md-4">
+                <label for="adminBusNo" class="form-label small fw-semibold">Bus Number</label>
+                <input type="text" class="form-control text-uppercase" id="adminBusNo" placeholder="BUS-119" required>
+                <div class="invalid-feedback">Bus number is required.</div>
+              </div>
+              <div class="col-md-8">
+                <label for="adminRouteName" class="form-label small fw-semibold">Route Name</label>
+                <input type="text" class="form-control" id="adminRouteName" placeholder="e.g., West Gate Express" required>
+                <div class="invalid-feedback">Route name is required.</div>
+              </div>
+              <div class="col-12">
+                <label for="adminStops" class="form-label small fw-semibold">Stops <span class="text-muted fw-normal">(comma-separated)</span></label>
+                <input type="text" class="form-control" id="adminStops" placeholder="West Gate, City Plaza, Main Campus" required>
+                <div class="invalid-feedback">Please list route stops.</div>
+              </div>
+              <div class="col-sm-6 col-md-3">
+                <label for="adminPickup" class="form-label small fw-semibold">Pickup Time</label>
+                <input type="text" class="form-control" id="adminPickup" placeholder="07:30 AM" required>
+                <div class="invalid-feedback">Pickup time is required.</div>
+              </div>
+              <div class="col-sm-6 col-md-3">
+                <label for="adminDropTime" class="form-label small fw-semibold">Return Time</label>
+                <input type="text" class="form-control" id="adminDropTime" placeholder="04:50 PM" value="04:50 PM" required>
+                <div class="invalid-feedback">Return time is required.</div>
+              </div>
+              <div class="col-sm-6 col-md-3">
+                <label for="adminFare" class="form-label small fw-semibold">Monthly Fare (&#8377;)</label>
+                <input type="number" class="form-control" id="adminFare" min="500" max="5000" value="1250" required>
+                <div class="invalid-feedback">Enter fare (500–5000).</div>
+              </div>
+              <div class="col-sm-6 col-md-3">
+                <label for="adminSeats" class="form-label small fw-semibold">Seats Left</label>
+                <input type="number" class="form-control" id="adminSeats" min="0" max="60" value="14" required>
+                <div class="invalid-feedback">Enter 0–60 seats.</div>
+              </div>
+              <div class="col-md-5">
+                <label for="adminRouteStatus" class="form-label small fw-semibold">Status</label>
+                <select class="form-select" id="adminRouteStatus">
+                  <option value="Running">Running</option>
+                  <option value="Delayed">Delayed</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+              <div class="col-md-7 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-teal flex-grow-1" id="saveRouteBtn">
+                  <i class="bi bi-plus-circle me-1"></i> Save Route
+                </button>
+                <button type="button" class="btn btn-outline-secondary d-none" id="cancelEditBtn">
+                  Cancel
+                </button>
+              </div>
+            </form>
+            <div id="routeFormAlert" class="alert alert-success py-2 small mt-3 mb-0 d-none" role="alert"></div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="card h-100 p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon rounded-circle" style="width: 48px; height: 48px;"><i class="bi bi-person-workspace"></i></div>
+                <div>
+                  <h2 class="h5 mb-0">Admin Profile</h2>
+                  <span class="badge badge-approved mt-1">Transport Coordinator</span>
+                </div>
+              </div>
+              <a href="profile.html" class="small text-decoration-none fw-semibold" style="color: var(--te-deep);">View Profile</a>
+            </div>
+            <dl class="row small mb-3">
+              <dt class="col-5 text-muted">Officer Name</dt>
+              <dd class="col-7 fw-semibold" id="adminProfileName">Transport Admin</dd>
+              <dt class="col-5 text-muted">Desk Email</dt>
+              <dd class="col-7 text-break" id="adminProfileEmail">transport.admin@college.edu</dd>
+              <dt class="col-5 text-muted">Employee ID</dt>
+              <dd class="col-7" id="adminProfileId">ADM001</dd>
+              <dt class="col-5 text-muted">Office Hours</dt>
+              <dd class="col-7 mb-0">08:00 AM – 05:30 PM</dd>
+            </dl>
+            <div class="tracker mt-auto">
+              <div class="tracker-step done">
+                <div class="tracker-dot"><i class="bi bi-check"></i></div>
+                <div>Fleet Live</div>
+              </div>
+              <div class="tracker-step done">
+                <div class="tracker-dot"><i class="bi bi-check"></i></div>
+                <div>Pass Desk</div>
+              </div>
+              <div class="tracker-step active">
+                <div class="tracker-dot">3</div>
+                <div>Support</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Routes Table -->
+      <div class="card mb-4">
+        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <h2 class="h5 mb-0">Active Fleet &amp; Route Directory</h2>
+            <span class="small text-muted">Click Edit on any corridor to modify stops, timings, fare, or status</span>
+          </div>
+          <div class="d-flex gap-2 no-print">
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="exportFleetCsvBtn">
+              <i class="bi bi-download me-1"></i> Export CSV
+            </button>
+            <a href="routes.html" class="btn btn-sm btn-blue">View All Routes</a>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th>Bus No.</th>
+                <th>Route Name</th>
+                <th>Stops</th>
+                <th>Timings</th>
+                <th>Fare / Seats</th>
+                <th>Status</th>
+                <th class="text-end no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminRoutesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Transport Pass Applications -->
+      <div class="card mb-4">
+        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <h2 class="h5 mb-0">Transport Pass Applications</h2>
+            <span class="small text-muted">Approve or reject applications to update live counts</span>
+          </div>
+          <div class="btn-group btn-group-sm no-print" role="group" aria-label="Filter applications" id="appStatusFilterGroup">
+            <button type="button" class="btn btn-teal active" data-app-filter="All">All</button>
+            <button type="button" class="btn btn-outline-secondary" data-app-filter="Pending">Pending</button>
+            <button type="button" class="btn btn-outline-secondary" data-app-filter="Approved">Approved</button>
+            <button type="button" class="btn btn-outline-secondary" data-app-filter="Rejected">Rejected</button>
+          </div>
+        </div>
+        <div id="appsActionAlert" class="alert alert-success py-2 px-3 small m-3 mb-0 d-none" role="alert"></div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th>App ID</th>
+                <th>Student</th>
+                <th>Reg. No.</th>
+                <th>Route &amp; Stop</th>
+                <th>Pass Type</th>
+                <th>Status</th>
+                <th class="text-end no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminAppsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Feedback & Complaints + Coordinator Guidelines -->
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="card p-3 p-md-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 class="h5 mb-0">Feedback &amp; Complaints</h2>
+              <a href="feedback.html" class="small text-decoration-none fw-semibold" style="color: var(--te-deep);">Open Feedback Page</a>
+            </div>
+            <div class="row g-3" id="adminFeedbackList"></div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="card h-100 p-3 p-md-4">
+            <h2 class="h5 mb-3">Coordinator Guidelines</h2>
+            <div class="accordion" id="adminGuidelines">
+              <div class="accordion-item">
+                <h3 class="accordion-header">
+                  <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#adminGuideOne" aria-expanded="true">
+                    Route Updates &amp; Schedule Changes
+                  </button>
+                </h3>
+                <div id="adminGuideOne" class="accordion-collapse collapse show" data-bs-parent="#adminGuidelines">
+                  <div class="accordion-body small text-muted">
+                    Use an existing bus number (for example, BUS-101) to update its stops, pickup time, or running status, or enter a new bus number to add a corridor.
+                  </div>
+                </div>
+              </div>
+              <div class="accordion-item">
+                <h3 class="accordion-header">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#adminGuideTwo" aria-expanded="false">
+                    Pass Approval SLA
+                  </button>
+                </h3>
+                <div id="adminGuideTwo" class="accordion-collapse collapse" data-bs-parent="#adminGuidelines">
+                  <div class="accordion-body small text-muted">
+                    Review pending student transport pass requests within 24 hours. Approved passes immediately update student status trackers.
+                  </div>
+                </div>
+              </div>
+              <div class="accordion-item">
+                <h3 class="accordion-header">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#adminGuideThree" aria-expanded="false">
+                    Complaint Resolution Workflow
+                  </button>
+                </h3>
+                <div id="adminGuideThree" class="accordion-collapse collapse" data-bs-parent="#adminGuidelines">
+                  <div class="accordion-body small text-muted">
+                    Set tickets to In Progress while coordinating with drivers, then mark Resolved with a brief reply once action is complete.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (() => {
+      const te = window.TransitEase;
+      const user = te.getUser();
+
+      document.getElementById('adminProfileName').textContent = user.name;
+      document.getElementById('adminProfileEmail').textContent = user.email;
+      document.getElementById('adminProfileId').textContent = user.regNo;
+
+      function updateStats() {
+        const routes = te.getRoutes();
+        const apps = te.getApplications();
+        const feedback = te.getFeedback();
+
+        const pendingCount = apps.filter((a) => a.status === 'Pending').length;
+        const approvedCount = apps.filter((a) => a.status === 'Approved').length;
+        const approvalPct = apps.length ? Math.round((approvedCount / apps.length) * 100) : 0;
+
+        document.getElementById('adminStatRoutes').textContent = routes.length;
+        document.getElementById('adminStatBuses').textContent = routes.length;
+        document.getElementById('adminStatPending').textContent = pendingCount;
+        document.getElementById('adminStatApproved').textContent = approvedCount;
+        document.getElementById('adminStatApprovalRate').textContent = `${approvalPct}%`;
+        document.getElementById('adminStatApprovalBar').style.width = `${approvalPct}%`;
+        document.getElementById('adminStatComplaints').textContent = feedback.filter((f) => f.status !== 'Resolved').length;
+      }
+
+      let activeAppFilter = 'All';
+      const editingIndexInput = document.getElementById('editingRouteIndex');
+      const editingModeBadge = document.getElementById('editingModeBadge');
+      const cancelEditBtn = document.getElementById('cancelEditBtn');
+      const saveRouteBtn = document.getElementById('saveRouteBtn');
+      const routeForm = document.getElementById('routeForm');
+
+      function resetRouteEditor() {
+        editingIndexInput.value = '-1';
+        editingModeBadge.classList.add('d-none');
+        cancelEditBtn.classList.add('d-none');
+        saveRouteBtn.innerHTML = '<i class="bi bi-plus-circle me-1"></i> Save Route';
+        routeForm.reset();
+        document.getElementById('adminDropTime').value = '04:50 PM';
+        document.getElementById('adminFare').value = '1250';
+        document.getElementById('adminSeats').value = '14';
+        routeForm.classList.remove('was-validated');
+        renderRoutes();
+      }
+
+      function renderRoutes() {
+        const routes = te.getRoutes();
+        const editingIdx = parseInt(editingIndexInput.value, 10);
+        const body = document.getElementById('adminRoutesBody');
+        body.innerHTML = routes.map((r, index) => `
+          <tr class="${editingIdx === index ? 'selected' : ''}">
+            <td><span class="badge badge-bus">${te.escapeHtml(r.busNo)}</span></td>
+            <td>
+              <div class="fw-semibold">${te.escapeHtml(r.routeName)}</div>
+              <div class="small text-muted">${te.escapeHtml(r.id)}</div>
+            </td>
+            <td class="small text-muted">${te.escapeHtml(r.stops)}</td>
+            <td class="small tabular-nums">
+              <div>${te.escapeHtml(r.pickupTime)}</div>
+              <div class="text-muted">${te.escapeHtml(r.dropTime || '04:50 PM')}</div>
+            </td>
+            <td class="small tabular-nums">
+              <div class="fw-semibold">&#8377;${Number(r.fare || 1200).toLocaleString('en-IN')}</div>
+              <div class="text-muted">${te.escapeHtml(r.seatsLeft ?? 10)} seats</div>
+            </td>
+            <td><span class="badge ${te.getStatusBadgeClass(r.status)}">${te.escapeHtml(r.status)}</span></td>
+            <td class="text-end text-nowrap no-print">
+              <button type="button" class="btn btn-sm btn-blue me-1" data-route-action="edit" data-route-index="${index}">
+                <i class="bi bi-pencil-square me-1"></i>Edit
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-danger" data-route-action="delete" data-route-index="${index}" aria-label="Delete ${te.escapeHtml(r.busNo)}">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      function renderApplications() {
+        const apps = te.getApplications();
+        const filtered = activeAppFilter === 'All'
+          ? apps
+          : apps.filter((a) => a.status === activeAppFilter);
+
+        const body = document.getElementById('adminAppsBody');
+        if (filtered.length === 0) {
+          body.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">No ${te.escapeHtml(activeAppFilter.toLowerCase())} pass applications found.</td></tr>`;
+          return;
+        }
+
+        body.innerHTML = filtered.map((app) => {
+          const isApproved = app.status === 'Approved';
+          const isRejected = app.status === 'Rejected';
+          return `
+          <tr>
+            <td class="small fw-semibold">${te.escapeHtml(app.id)}</td>
+            <td>${te.escapeHtml(app.name)}</td>
+            <td><code>${te.escapeHtml(app.regNo)}</code></td>
+            <td class="small">${te.escapeHtml(app.route)} <span class="text-muted">(${te.escapeHtml(app.stop)})</span></td>
+            <td class="small">${te.escapeHtml(app.passType)}</td>
+            <td><span class="badge ${te.getStatusBadgeClass(app.status)}">${te.escapeHtml(app.status)}</span></td>
+            <td class="text-end text-nowrap no-print">
+              <button type="button" class="btn btn-sm btn-teal me-1" data-action="approve" data-id="${te.escapeHtml(app.id)}" ${isApproved ? 'disabled' : ''}>
+                ${isApproved ? '<i class="bi bi-check2 me-1"></i>Approved' : 'Approve'}
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-danger" data-action="reject" data-id="${te.escapeHtml(app.id)}" ${isRejected ? 'disabled' : ''}>
+                ${isRejected ? 'Rejected' : 'Reject'}
+              </button>
+            </td>
+          </tr>
+        `;
+        }).join('');
+      }
+
+      function renderFeedback() {
+        const feedback = te.getFeedback();
+        const container = document.getElementById('adminFeedbackList');
+        container.innerHTML = feedback.map((item) => `
+          <div class="col-12">
+            <div class="card p-3">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                  <span class="badge badge-bus me-1">${te.escapeHtml(item.id)}</span>
+                  <span class="small fw-semibold">${te.escapeHtml(item.bus)}</span>
+                </div>
+                <span class="badge ${te.getStatusBadgeClass(item.status)}">${te.escapeHtml(item.status)}</span>
+              </div>
+              <p class="small mb-2">${te.escapeHtml(item.comment)}</p>
+              <div class="small text-muted mb-2">By ${te.escapeHtml(item.author)} &bull; Rating: ${te.escapeHtml(item.rating)}/5 &bull; ${te.escapeHtml(item.date)}</div>
+
+              <div>
+                <label class="form-label small fw-semibold mb-1" for="reply-${te.escapeHtml(item.id)}">Admin Response</label>
+                <textarea class="form-control form-control-sm mb-2" id="reply-${te.escapeHtml(item.id)}" rows="2" placeholder="Write coordinator response...">${te.escapeHtml(item.reply || '')}</textarea>
+                <div class="d-flex gap-2">
+                  <select class="form-select form-select-sm" id="status-${te.escapeHtml(item.id)}">
+                    <option value="Open" ${item.status === 'Open' ? 'selected' : ''}>Open</option>
+                    <option value="In Progress" ${item.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                    <option value="Resolved" ${item.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
+                  </select>
+                  <button type="button" class="btn btn-sm btn-teal text-nowrap" data-feedback-id="${te.escapeHtml(item.id)}">Send Response</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      routeForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!routeForm.checkValidity()) {
+          routeForm.classList.add('was-validated');
+          return;
+        }
+
+        const busNo = document.getElementById('adminBusNo').value.trim().toUpperCase();
+        const routeName = document.getElementById('adminRouteName').value.trim();
+        const stops = document.getElementById('adminStops').value.trim();
+        const pickupTime = document.getElementById('adminPickup').value.trim();
+        const dropTime = document.getElementById('adminDropTime').value.trim();
+        const fare = Number(document.getElementById('adminFare').value) || 1250;
+        const seatsLeft = Number(document.getElementById('adminSeats').value);
+        const status = document.getElementById('adminRouteStatus').value;
+
+        const routes = te.getRoutes();
+        const editIdx = parseInt(editingIndexInput.value, 10);
+        const matchedIdx = editIdx >= 0 && editIdx < routes.length
+          ? editIdx
+          : routes.findIndex((r) => r.busNo.toUpperCase() === busNo);
+
+        let actionLabel = 'added';
+        if (matchedIdx >= 0) {
+          routes[matchedIdx] = {
+            ...routes[matchedIdx],
+            busNo,
+            routeName,
+            stops,
+            pickupTime,
+            dropTime,
+            fare,
+            seatsLeft: Number.isNaN(seatsLeft) ? routes[matchedIdx].seatsLeft : seatsLeft,
+            status
+          };
+          actionLabel = 'updated';
+        } else {
+          routes.push({
+            id: `TE-RT-0${routes.length + 1}`,
+            busNo,
+            routeName,
+            stops,
+            pickupTime,
+            dropTime,
+            fare,
+            seatsLeft: Number.isNaN(seatsLeft) ? 14 : seatsLeft,
+            status
+          });
+        }
+
+        te.saveRoutes(routes);
+        resetRouteEditor();
+        updateStats();
+
+        const alertBox = document.getElementById('routeFormAlert');
+        alertBox.textContent = `${busNo} (${routeName}) ${actionLabel} successfully.`;
+        alertBox.classList.remove('d-none');
+      });
+
+      cancelEditBtn.addEventListener('click', () => {
+        document.getElementById('routeFormAlert').classList.add('d-none');
+        resetRouteEditor();
+      });
+
+      document.getElementById('adminRoutesBody').addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-route-action]');
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.routeIndex, 10);
+        const routes = te.getRoutes();
+        const route = routes[idx];
+        if (!route) return;
+
+        if (btn.dataset.routeAction === 'edit') {
+          editingIndexInput.value = String(idx);
+          document.getElementById('adminBusNo').value = route.busNo;
+          document.getElementById('adminRouteName').value = route.routeName;
+          document.getElementById('adminStops').value = route.stops;
+          document.getElementById('adminPickup').value = route.pickupTime;
+          document.getElementById('adminDropTime').value = route.dropTime || '04:50 PM';
+          document.getElementById('adminFare').value = route.fare || 1200;
+          document.getElementById('adminSeats').value = route.seatsLeft ?? 10;
+          document.getElementById('adminRouteStatus').value = route.status;
+
+          editingModeBadge.textContent = `Editing ${route.busNo}`;
+          editingModeBadge.classList.remove('d-none');
+          cancelEditBtn.classList.remove('d-none');
+          saveRouteBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Update Route';
+          document.getElementById('routeFormAlert').classList.add('d-none');
+          renderRoutes();
+          document.getElementById('routeManagerCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else if (btn.dataset.routeAction === 'delete') {
+          routes.splice(idx, 1);
+          te.saveRoutes(routes);
+          resetRouteEditor();
+          updateStats();
+          const alertBox = document.getElementById('routeFormAlert');
+          alertBox.textContent = `${route.busNo} (${route.routeName}) removed from active routes.`;
+          alertBox.classList.remove('d-none');
+        }
+      });
+
+      document.getElementById('exportFleetCsvBtn').addEventListener('click', () => {
+        const routes = te.getRoutes();
+        const headers = ['Route ID', 'Bus Number', 'Route Name', 'Stops', 'Pickup Time', 'Return Time', 'Monthly Fare', 'Seats Left', 'Status'];
+        const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = routes.map((r) => [
+          r.id, r.busNo, r.routeName, r.stops, r.pickupTime, r.dropTime || '04:50 PM', r.fare, r.seatsLeft, r.status
+        ].map(csvEscape).join(','));
+        const csvContent = [headers.map(csvEscape).join(','), ...rows].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'transitease-fleet-routes.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('appStatusFilterGroup').addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-app-filter]');
+        if (!btn) return;
+        activeAppFilter = btn.dataset.appFilter;
+        document.querySelectorAll('#appStatusFilterGroup button').forEach((el) => {
+          const isActive = el === btn;
+          el.classList.toggle('btn-teal', isActive);
+          el.classList.toggle('active', isActive);
+          el.classList.toggle('btn-outline-secondary', !isActive);
+        });
+        renderApplications();
+      });
+
+      document.getElementById('adminAppsBody').addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-action]');
+        if (!btn) return;
+        const appId = btn.dataset.id;
+        const action = btn.dataset.action;
+
+        const apps = te.getApplications();
+        const target = apps.find((a) => a.id === appId);
+        if (!target) return;
+
+        target.status = action === 'approve' ? 'Approved' : 'Rejected';
+        target.step = action === 'approve' ? 4 : 3;
+        te.saveApplications(apps);
+        renderApplications();
+        updateStats();
+
+        const appsAlert = document.getElementById('appsActionAlert');
+        if (appsAlert) {
+          appsAlert.className = `alert alert-${action === 'approve' ? 'success' : 'warning'} py-2 px-3 small m-3 mb-0`;
+          appsAlert.textContent = `Pass ${target.id} for ${target.name} (${target.regNo}) marked as ${target.status}.`;
+        }
+      });
+
+      document.getElementById('adminFeedbackList').addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-feedback-id]');
+        if (!btn) return;
+        const fbId = btn.dataset.feedbackId;
+        const replyInput = document.getElementById(`reply-${fbId}`);
+        const statusSelect = document.getElementById(`status-${fbId}`);
+
+        const items = te.getFeedback();
+        const target = items.find((f) => f.id === fbId);
+        if (!target) return;
+
+        target.reply = replyInput.value.trim();
+        target.status = statusSelect.value;
+        te.saveFeedback(items);
+        renderFeedback();
+        updateStats();
+      });
+
+      renderRoutes();
+      renderApplications();
+      renderFeedback();
+      updateStats();
+    })();
+  </script>
+</body>
+</html>

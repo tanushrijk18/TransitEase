@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — TransitEase</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/responsive.css" rel="stylesheet">
+</head>
+<body>
+  <div class="container-fluid p-0">
+    <div class="row g-0 auth-split">
+      <!-- Left Brand Panel -->
+      <div class="col-lg-5 auth-brand-panel d-flex flex-column justify-content-between p-4 p-lg-5">
+        <div>
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <a href="index.html" class="brand text-decoration-none d-inline-flex align-items-center gap-2">
+              <i class="bi bi-bus-front-fill"></i>
+              <span>TransitEase</span>
+            </a>
+            <span class="live-pill"><span class="live-pulse"></span> Sri Krishna College</span>
+          </div>
+          <h1 class="display-6 fw-bold mb-2">Register your campus commute account.</h1>
+          <p class="opacity-75 small mb-3">
+            Set up your Sri Krishna Institutions profile with your college register number to apply for bus passes, book transport plans, and submit service feedback.
+          </p>
+          <div class="rounded-3 overflow-hidden shadow-sm mb-3 border border-white border-opacity-25 position-relative">
+            <img src="images/skc-campus-plaza.jpg" class="d-block w-100" alt="Sri Krishna College Campus Plaza" style="height: 185px; object-fit: cover;">
+            <div class="px-3 py-2 small" style="background: rgba(22, 78, 74, 0.85);">
+              <div class="fw-semibold">Sri Krishna Campus &bull; Coimbatore</div>
+              <div class="opacity-75" style="font-size: 0.75rem;">Student &amp; Admin Transport Registration</div>
+            </div>
+          </div>
+          <div class="p-3 rounded-3" style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);">
+            <div class="small fw-semibold mb-1"><i class="bi bi-info-circle me-1"></i> Register Number Format</div>
+            <div class="small opacity-75">Use two digits, two department letters, and three roll digits (example: <code>26CJ046</code>).</div>
+          </div>
+        </div>
+        <div class="pt-4 small opacity-75">
+          <a href="index.html" class="text-white text-decoration-none"><i class="bi bi-arrow-left me-1"></i> Back to Home</a>
+        </div>
+      </div>
+
+      <!-- Right Form Panel -->
+      <div class="col-lg-7 d-flex align-items-center justify-content-center p-4 p-lg-5">
+        <div class="card p-4 p-md-5 w-100" style="max-width: 520px;">
+          <h2 class="h3 mb-1">Create Account</h2>
+          <p class="text-muted small mb-4">Fill in your student or administrator details below.</p>
+
+          <div id="signupAlert" class="alert alert-danger d-none py-2 small" role="alert"></div>
+
+          <form id="signupForm" novalidate>
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="signupName" class="form-label fw-semibold small">Full Name</label>
+                <input type="text" class="form-control" id="signupName" minlength="3" maxlength="40" pattern="[A-Za-z .]+" placeholder="e.g., Ananya Rao" required>
+                <div class="invalid-feedback">Enter 3–40 characters using letters, spaces, or periods only.</div>
+              </div>
+
+              <div class="col-md-7">
+                <label for="signupEmail" class="form-label fw-semibold small">College Email</label>
+                <input type="email" class="form-control" id="signupEmail" placeholder="name@college.edu" required>
+                <div class="invalid-feedback">Enter a valid college email address.</div>
+              </div>
+
+              <div class="col-md-5">
+                <label for="signupRegNo" class="form-label fw-semibold small">Register Number</label>
+                <input type="text" class="form-control text-uppercase" id="signupRegNo" pattern="[0-9]{2}[A-Za-z]{2}[0-9]{3}" placeholder="26CJ046" required>
+                <div class="invalid-feedback">Format: 2 digits, 2 letters, 3 digits (e.g. 26CJ046).</div>
+              </div>
+
+              <div class="col-12">
+                <label for="signupRole" class="form-label fw-semibold small">Role</label>
+                <select class="form-select" id="signupRole" required>
+                  <option value="Student">Student</option>
+                  <option value="Admin">Admin</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="signupPassword" class="form-label fw-semibold small">Password</label>
+                <input type="password" class="form-control" id="signupPassword" minlength="6" placeholder="Min. 6 characters" required>
+                <div class="invalid-feedback">Password must be at least 6 characters.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="signupConfirm" class="form-label fw-semibold small">Re-enter Password</label>
+                <input type="password" class="form-control" id="signupConfirm" minlength="6" placeholder="Re-enter password" required>
+                <div class="invalid-feedback" id="confirmFeedback">Please re-enter your password.</div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-teal w-100 py-2 mt-4 mb-3">
+              Create Account <i class="bi bi-person-plus ms-1"></i>
+            </button>
+          </form>
+
+          <p class="text-center small text-muted mb-0">
+            Already registered?
+            <a href="signin.html" class="fw-semibold text-decoration-none" style="color: var(--te-deep);">Sign in here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (() => {
+      const form = document.getElementById('signupForm');
+      const alertBox = document.getElementById('signupAlert');
+      const passwordInput = document.getElementById('signupPassword');
+      const confirmInput = document.getElementById('signupConfirm');
+      const confirmFeedback = document.getElementById('confirmFeedback');
+
+      function checkMatch() {
+        if (confirmInput.value && passwordInput.value !== confirmInput.value) {
+          confirmInput.setCustomValidity('Passwords do not match.');
+          confirmFeedback.textContent = 'Passwords do not match.';
+          return false;
+        }
+        confirmInput.setCustomValidity('');
+        confirmFeedback.textContent = 'Please re-enter your password.';
+        return true;
+      }
+
+      passwordInput.addEventListener('input', checkMatch);
+      confirmInput.addEventListener('input', checkMatch);
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        alertBox.classList.add('d-none');
+
+        const passwordsMatch = checkMatch();
+        if (!passwordsMatch) {
+          alertBox.textContent = 'Passwords do not match.';
+          alertBox.classList.remove('d-none');
+        }
+
+        if (!form.checkValidity() || !passwordsMatch) {
+          form.classList.add('was-validated');
+          return;
+        }
+
+        const name = document.getElementById('signupName').value.trim();
+        const email = document.getElementById('signupEmail').value.trim();
+        const regNo = document.getElementById('signupRegNo').value.trim().toUpperCase();
+        const role = document.getElementById('signupRole').value;
+
+        window.TransitEase.setUser({ name, email, regNo, role });
+        window.location.href = role === 'Admin' ? 'admin-dashboard.html' : 'student-dashboard.html';
+      });
+    })();
+  </script>
+</body>
+</html>
